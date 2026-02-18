@@ -1,0 +1,39 @@
+# Google Sheets Configuration
+google_sheets:
+  spreadsheet_id: "10_jJ5rJgQP7GY-N765yLpcOm7fxFULzubWlIvZnPeWA"
+  sheet_name: "Sheet1"
+  column: "A"
+  start_row: 2
+  end_row: 100  # null for all rows
+  credentials_file: "credentials.json"
+
+# API Configuration
+api:
+  endpoint: "https://api.example.com/query"
+  method: "POST"
+  headers:
+    Content-Type: "application/json"
+    Authorization: "Bearer YOUR_TOKEN_HERE"
+
+  request_template:
+    url_params: {}
+    body:
+      query: "{value}"
+
+  timeout: 30
+
+# Validation Rules
+validation:
+  check_status_code: true
+  json_field: "answer_text"
+  invalid_values:
+    - "Ask The Australian was unable to provide an answer to this query. Please consider rephrasing or asking a different question."
+
+# Output Configuration
+output:
+  csv_file: "results/failures_{timestamp}.csv"
+  include_fields:
+    - "row_number"
+    - "input_value"
+    - "answer_text"
+    - "full_response"
