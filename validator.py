@@ -65,18 +65,17 @@ def validate_response(
             full_response=json_data
         )
 
-    # Check against invalid values
-    invalid_values = validation_config.get("invalid_values", [])
-    if extracted_value in invalid_values:
+    # Success = answer_text in valid_values; anything else = failure
+    valid_values = validation_config.get("valid_values", [])
+    if extracted_value not in valid_values:
         return ValidationResult(
             is_valid=False,
             extracted_value=extracted_value,
             status_code=status_code,
-            error_message="Response contains invalid value",
+            error_message="Response content not in valid_values",
             full_response=json_data
         )
 
-    # All checks passed
     return ValidationResult(
         is_valid=True,
         extracted_value=extracted_value,

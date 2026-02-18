@@ -1,7 +1,7 @@
 """Main entry point for Google Sheets API validator."""
 import sys
 from config_loader import load_config, ConfigError
-from sheets_reader import authenticate_gsheets, read_sheet_data, SheetsError
+from sheets_reader import get_input_data, SheetsError
 from api_client import build_api_request, call_api, APIError
 from validator import validate_response
 from csv_writer import prepare_output_path, write_failures_csv
@@ -15,20 +15,10 @@ def main():
         # 1. Load configuration
         config = load_config('config.yaml')
 
-        # 2. Authenticate with Google Sheets
-        client = authenticate_gsheets(config['google_sheets']['credentials_file'])
+        # 2. Read input data (xlsx file or Google Sheets)
+        data = get_input_data(config['google_sheets'])
 
-        # 3. Read sheet data
-        data = read_sheet_data(
-            client,
-            config['google_sheets']['spreadsheet_id'],
-            config['google_sheets']['sheet_name'],
-            config['google_sheets']['column'],
-            config['google_sheets']['start_row'],
-            config['google_sheets'].get('end_row')
-        )
-
-        # 4. Process each row
+        # 3. Process each row
         failures = []
         total_processed = 0
 
@@ -67,7 +57,7 @@ def main():
                     'full_response': None
                 })
 
-        # 5. Write failures to CSV
+        # 4. Write failures to CSV
         if failures:
             output_path = prepare_output_path(config['output']['csv_file'])
             write_failures_csv(failures, output_path)

@@ -10,17 +10,15 @@ class ConfigError(Exception):
 
 
 REQUIRED_FIELDS = [
-    "google_sheets.spreadsheet_id",
     "google_sheets.sheet_name",
     "google_sheets.column",
     "google_sheets.start_row",
-    "google_sheets.credentials_file",
     "api.endpoint",
     "api.method",
     "api.timeout",
     "validation.check_status_code",
     "validation.json_field",
-    "validation.invalid_values",
+    "validation.valid_values",
     "output.csv_file",
 ]
 
@@ -58,5 +56,12 @@ def load_config(config_path: str) -> Dict[str, Any]:
                 value = value[key]
         except (KeyError, TypeError):
             raise ConfigError(f"Missing required field: {field_path}")
+
+    # Data source: either xlsx_file or spreadsheet_id
+    gs = config.get('google_sheets') or {}
+    if not gs.get('xlsx_file') and not gs.get('spreadsheet_id'):
+        raise ConfigError(
+            "Missing data source: set google_sheets.xlsx_file (path to .xlsx) or google_sheets.spreadsheet_id"
+        )
 
     return config
